@@ -30,9 +30,9 @@ precincts_data = pd.DataFrame({
 precincts_data["Untapped"] = precincts_data["Registered_Dems"] - precincts_data["Votes_Cast_2024"]
 precincts_data["Turnout_pct"] = (precincts_data["Votes_Cast_2024"] / precincts_data["Registered_Dems"] * 100).round(1)
 
-gdf = gpd.read_file("/Users/blaw/ward1intel/precincts.geojson")
-gdf = gdf[gdf["ward"] == "1"].copy()
-gdf["Precinct"] = gdf["precinct"].astype(int)
+url = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/27/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+gdf = gpd.GeoDataFrame.from_features(requests.get(url).json()["features"]).set_crs(epsg=4326)
+gdf["Precinct"] = gdf["NAME"].str.extract(r"(\d+)").astype(int)
 merged = gdf.merge(precincts_data, on="Precinct").reset_index(drop=True)
 
 colormap = cm.LinearColormap(
@@ -42,7 +42,7 @@ colormap = cm.LinearColormap(
     caption="Total Registered Democrats"
 )
 
-m = folium.Map(location=[38.930, -77.032], zoom_start=14, tiles="CartoDB positron")
+m = folium.Map(location=[38.930, -77.032], zoom_start=14, tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", attr="Esri, HERE, Garmin")
 
 for _, row in merged.iterrows():
     color = colormap(row["Registered_Dems"])
