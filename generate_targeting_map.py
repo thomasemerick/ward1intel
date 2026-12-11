@@ -43,7 +43,7 @@ m = folium.Map(
     zoom_control=False,
     scrollWheelZoom=False,
     dragging=False,
-    tiles='CartoDB positron'
+    tiles='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr='Esri, HERE, Garmin'
 )
 
 # Draw precincts

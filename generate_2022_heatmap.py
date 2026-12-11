@@ -67,7 +67,7 @@ def get_color(p):
         yellows = ["#fff9c4", "#fff176", "#f9a825", "#ef6c00", "#e65100"]
         return yellows[min(int(t_scaled * len(yellows)), len(yellows)-1)]
 
-m = folium.Map(location=[38.928, -77.032], zoom_start=14, tiles="CartoDB positron")
+m = folium.Map(location=[38.928, -77.032], zoom_start=14, tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", attr="Esri, HERE, Garmin")
 
 for p, geojson in precinct_geojsons.items():
     r = RESULTS_2022[p]
