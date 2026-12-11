@@ -36,18 +36,15 @@ ID_TO_PRECINCT = {
     "a654494a": 22,
 }
 
-with open("ward1_heatmap.html", "r", encoding="utf-8") as f:
-    raw = f.read()
-
-pattern = re.compile(r'geo_json_([a-f0-9]+)_add\((\{.*?"type":\s*"FeatureCollection"\})\);', re.DOTALL)
-
+import requests
+_url = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/27/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+_wanted = set(ID_TO_PRECINCT.values())
 precinct_geojsons = {}
-for m in pattern.finditer(raw):
-    prefix = m.group(1)[:8]
-    if prefix in ID_TO_PRECINCT:
-        p = ID_TO_PRECINCT[prefix]
-        precinct_geojsons[p] = json.loads(m.group(2))
-        print(f"  ✓ Precinct {p}")
+for feat in requests.get(_url).json()["features"]:
+    num = int(re.search(r"(\d+)", feat["properties"]["NAME"]).group(1))
+    if num in _wanted:
+        precinct_geojsons[num] = {"type": "FeatureCollection", "features": [feat]}
+        print(f"  ✓ Precinct {num}")
 
 max_total = max(r["total"] for r in RESULTS_2022.values())
 
